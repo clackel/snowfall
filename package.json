@@ -1,9 +1,12 @@
 {
   "name": "snowfall",
   "productName": "Snowfall",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Snowfall - 多线程下载器，支持浏览器接管与视频下载（Windows / macOS）",
-  "author": "yukiss",
+  "author": "yuk1ss",
+  "license": "MIT",
+  "homepage": "https://github.com/clackel/snowfall#readme",
+  "repository": "github:clackel/snowfall",
   "private": true,
   "type": "module",
   "main": "./out/main/index.js",
@@ -18,6 +21,7 @@
     "test": "vitest run",
     "tools": "node scripts/fetch-tools.mjs",
     "icons": "electron scripts/make-icons.cjs",
+    "licenses": "node scripts/licenses.mjs",
     "dist:mac": "npm run build && node scripts/fetch-tools.mjs --platform=darwin --arch=arm64,x64 && electron-builder --mac",
     "dist:win": "npm run build && node scripts/fetch-tools.mjs --platform=win32 --arch=x64 && electron-builder --win"
   },
