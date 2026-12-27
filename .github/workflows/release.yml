@@ -4,17 +4,32 @@ name: 发布
 on:
   push:
     tags: ['v*']
+  # 为已有的标签重新发布。Apple 芯片的机器不足时，可以改用 Intel 机型
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 标签，例如 v1.3.2
+        required: true
+      runner:
+        description: 机型
+        type: choice
+        default: macos-15-intel
+        options: [macos-15-intel, macos-26-intel, macos-15, macos-26]
 
 permissions:
   contents: write
 
 jobs:
   release:
-    # Apple 芯片的 Mac，可以同时打包 Windows 版
-    runs-on: macos-26
-    timeout-minutes: 45
+    # 在 Mac 上可以同时打包 Windows 版
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 60
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -22,7 +37,7 @@ jobs:
 
       - name: 核对版本号和更新记录
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="${TAG#v}"
           for f in package.json extension/manifest.json; do
             test "$(node -p "require('./$f').version")" = "$version" || { echo "$f 中的版本号与标签不一致"; exit 1; }
           done
@@ -44,11 +59,13 @@ jobs:
         run: |
           for f in release/*.dmg; do hdiutil verify -quiet "$f"; done
           for app in release/mac*/Snowfall.app; do codesign --verify "$app"; done
-          node scripts/smoke.mjs release/mac-arm64/Snowfall.app/Contents/MacOS/Snowfall
+          # 实际启动与这台机器芯片相同的版本
+          [ "$(uname -m)" = arm64 ] && dir=mac-arm64 || dir=mac
+          node scripts/smoke.mjs "release/$dir/Snowfall.app/Contents/MacOS/Snowfall"
 
       - name: 创建发布页
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat .github/release-notes.md >> notes.md
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Snowfall ${GITHUB_REF_NAME#v}" --notes-file notes.md release/*.exe release/*.dmg
+          gh release create "$TAG" --verify-tag --title "Snowfall ${TAG#v}" --notes-file notes.md release/*.exe release/*.dmg

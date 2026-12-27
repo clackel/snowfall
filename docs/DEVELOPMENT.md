@@ -47,7 +47,7 @@ npm run dist:win       # 可以在 Mac 上打包
 
 1. 修改 `package.json` 和 `extension/manifest.json` 中的版本号，在 `CHANGELOG.md` 中写明改动。
 2. 依赖有变动时运行 `npm run licenses`；更换 yt-dlp 或 ffmpeg 时，更新 `THIRD_PARTY_NOTICES.md`。
-3. 推送与版本号相同的标签，例如 `v1.3.2`。GitHub Actions 将运行测试、打包三个平台的安装包，并创建发布页。
+3. 推送与版本号相同的标签，例如 `v1.3.2`。GitHub Actions 将运行测试、打包三个平台的安装包，并创建发布页。如果因 Apple 芯片的机器不足而被取消，可在 Actions 页面手动运行“发布”，填写标签并选择 Intel 机型。
 
 尚未完成的事项：
 
