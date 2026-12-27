@@ -77,7 +77,7 @@ beforeEach(async () => {
   settings = {
     dir, sortIntoFolders: false, connections: 8, maxConcurrent: 2, speedLimit: 0, limitWhen: 'always', limitFrom: 0, limitTo: 0, proxyMode: 'custom', proxyUrl: proxy.url,
     proxyWhen: 'fallback', proxySites: '', directSites: '', torrentDirect: true, videoCodec: 'compat', cookiesFrom: '', browserTakeover: true, confirmTakeover: false,
-    resumeOnLaunch: true, openAtLogin: false, notify: false, theme: 'system'
+    resumeOnLaunch: true, openAtLogin: false, notify: false, checkUpdates: false, notifiedVersion: '', theme: 'system'
   }
   // 测试服务器都在本机，这里把“本机地址一律直连”关掉
   router = new ProxyRouter(() => settings, async () => proxy.url, () => false)

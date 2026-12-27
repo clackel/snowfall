@@ -12,6 +12,8 @@ export interface OpenRequest {
   headers?: Record<string, string>
   cookies?: Cookie[]
   signal?: AbortSignal
+  /** 不跟随跳转，直接返回跳转本身 */
+  follow?: false
 }
 export interface Opened {
   res: http.IncomingMessage
@@ -58,7 +60,7 @@ export class Connector {
       const res = await this.request(url, headers, jar, req.signal)
       storeSetCookie(jar, res.headers['set-cookie'], url)
       const status = res.statusCode ?? 0
-      if (![301, 302, 303, 307, 308].includes(status) || !res.headers.location) return { res, url: url.href }
+      if (req.follow === false || ![301, 302, 303, 307, 308].includes(status) || !res.headers.location) return { res, url: url.href }
       res.destroy()
       const next = new URL(fixEncoding(res.headers.location), url)
       if (next.host !== url.host) {

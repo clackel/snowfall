@@ -9,7 +9,7 @@ const on = (name: string) => (cb: (v: unknown) => void) => {
 }
 const methods = [
   'query', 'inspect', 'add', 'readTorrent', 'task', 'openAdd', 'openTask', 'popup', 'fit', 'pause', 'resume', 'prioritize', 'verify', 'setFinish', 'finishNow', 'restart', 'remove', 'clearHistory', 'openFile', 'reveal', 'copy',
-  'getSettings', 'setSettings', 'pickDir', 'info', 'updateYtdlp', 'openMagnets', 'exportExtension'
+  'getSettings', 'setSettings', 'pickDir', 'info', 'updateYtdlp', 'checkUpdate', 'openUpdate', 'openMagnets', 'exportExtension'
 ] as const
 const api = {
   ...Object.fromEntries(methods.map((m) => [m, call(m)])),

@@ -23,6 +23,7 @@ npm run dist:win       # 可以在 Mac 上打包
 | `src/main/jobs.ts` | 文件任务和视频任务的完整流程 |
 | `src/torrent/`、`src/main/torrents.ts` | BT 下载：独立进程、选择网卡、校验与续传 |
 | `src/main/tools.ts`、`video.ts` | 调用 yt-dlp / ffmpeg，清晰度选择 |
+| `src/main/updates.ts` | 检查 Snowfall 的新版本 |
 | `src/main/store.ts` | SQLite 下载记录与设置 |
 | `src/main/window.ts` | 主窗口和下载小窗口 |
 | `src/main/bridge.ts` | 给浏览器扩展用的本机接口（只认自家扩展） |

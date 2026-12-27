@@ -112,8 +112,33 @@ export function SettingsPage({ info, settings: s, patch, reload }: Props) {
           <button disabled={cleared} onClick={() => void window.api.clearHistory().then(() => setCleared(true))}>{cleared ? '已清除' : '清除'}</button>
         </Row>
       </section>
-      <p className="hint">Snowfall 版本 {info?.version}</p>
+      <section>
+        <h2>关于</h2>
+        <Version info={info} reload={reload} />
+        {toggle('checkUpdates', '自动检查更新', '发现新版本时显示提示，不会自动下载或安装。')}
+      </section>
     </div>
+  )
+}
+
+function Version({ info, reload }: { info: AppInfo | null; reload: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<string | null>(null)
+  const check = async (): Promise<void> => {
+    setBusy(true)
+    setResult(null)
+    const r = await window.api.checkUpdate()
+    setBusy(false)
+    setResult(r.ok ? `当前版本：${info?.version}，已是最新版本。` : r.error)
+    reload()
+  }
+  const current = info ? `当前版本：${info.version}` : undefined
+  return (
+    <Row title="Snowfall" note={info?.update ? `${current}，新版本 ${info.update} 现已发布。` : (result ?? current)}>
+      {info?.update
+        ? <button className="primary" onClick={() => void window.api.openUpdate()}>前往下载</button>
+        : <button disabled={busy} onClick={() => void check()}>{busy ? '正在检查…' : '检查更新'}</button>}
+    </Row>
   )
 }
 

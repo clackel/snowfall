@@ -71,7 +71,7 @@ beforeEach(() => {
   settings = {
     dir, sortIntoFolders: false, connections: 4, maxConcurrent: 2, speedLimit: 0, limitWhen: 'always', limitFrom: 0, limitTo: 0, proxyMode: 'custom', proxyUrl: `http://127.0.0.1:${port(proxy)}`,
     proxyWhen: 'fallback', proxySites: '', directSites: '', torrentDirect: true, videoCodec: 'compat', cookiesFrom: '', browserTakeover: true, confirmTakeover: false,
-    resumeOnLaunch: true, openAtLogin: false, notify: false, theme: 'system'
+    resumeOnLaunch: true, openAtLogin: false, notify: false, checkUpdates: false, notifiedVersion: '', theme: 'system'
   }
   store = new Store(':memory:')
   manager = new Manager({

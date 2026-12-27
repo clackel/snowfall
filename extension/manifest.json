@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Snowfall 下载助手",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "description": "使用 Snowfall 接管浏览器下载，并发现和下载网页中的视频。",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA00aN/yZUHJ4BGzamNH9kSvlpRGQzrLOwKFH5zzimPPJHYKQLWH5ssGZdtBC+YwS75iz2hJBQIEQvEHk+jYlzVkHtSuS+cXkqLUJ0/3ARHytJOOuMtDEDEUafUv5aGBLiNWIPFzJ2mRzORyXshqIOWG2yI3Mo4PzJzezwdDjF1w4hahZQ7dMwmt6eYTZjqhl194M/L/T68eE9JrYbN++yX6GqGZ618wdxubr+6tZojrgHZJdZ+QX6R6spKk1MSP7DMeFhw+HvqVFXw36X6tlqv9vy0QBZLRGkJmBBkt9jwGONohis9n27Z5vsRYa1onIAkugDF78BLl1QwhDkH8ToFwIDAQAB",
   "minimum_chrome_version": "116",

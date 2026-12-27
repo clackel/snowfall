@@ -19,6 +19,7 @@ import { power, preparePower } from './power'
 import { publicTask, Store } from './store'
 import { Tools } from './tools'
 import { type Child, Torrents } from './torrents'
+import { Updates } from './updates'
 import { mac, makeWindow, Popups } from './window'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
@@ -68,7 +69,7 @@ async function main(): Promise<void> {
   let settings: Settings = store.loadSettings({
     dir: app.getPath('downloads'), sortIntoFolders: true, connections: 16, maxConcurrent: 3, speedLimit: 0, limitWhen: 'always', limitFrom: 8 * 60, limitTo: 23 * 60,
     proxyMode: 'system', proxyUrl: '', proxyWhen: 'fallback', proxySites: '', directSites: '', torrentDirect: true, videoCodec: 'compat', cookiesFrom: '', browserTakeover: true, confirmTakeover: true,
-    resumeOnLaunch: true, openAtLogin: false, notify: true, theme: 'system'
+    resumeOnLaunch: true, openAtLogin: false, notify: true, checkUpdates: true, notifiedVersion: '', theme: 'system'
   })
   nativeTheme.themeSource = settings.theme
 
@@ -169,6 +170,22 @@ async function main(): Promise<void> {
       const title = !ok ? '下载失败' : task.verified === 'bad' ? '文件校验未通过' : '下载完成'
       const n = new Notification({ title, body: [task.name, ok ? task.note : task.error].filter(Boolean).join('\n') })
       n.on('click', () => popups.open({ id: task.id }))
+      n.show()
+    }
+  })
+
+  const openUpdate = (): void => void shell.openExternal(updates.page)
+  const updates = new Updates({
+    current: app.getVersion(),
+    router,
+    found: (version) => {
+      send('info')
+      // 主窗口开着时，侧边栏里已经有提示
+      if (settings.notifiedVersion === version || win?.isFocused() || !Notification.isSupported()) return
+      settings = { ...settings, notifiedVersion: version }
+      store.saveSettings({ notifiedVersion: version })
+      const n = new Notification({ title: '发现新版本', body: `Snowfall ${version} 现已发布，点击前往下载页面。` })
+      n.on('click', openUpdate)
       n.show()
     }
   })
@@ -299,7 +316,8 @@ async function main(): Promise<void> {
       systemProxy: await systemProxy('https://example.com/'),
       // 开发时运行的是 Electron 本身，设了也打不开 Snowfall
       opensMagnets: app.isPackaged ? app.isDefaultProtocolClient('magnet') : null,
-      finish: finisher.action
+      finish: finisher.action,
+      update: updates.latest
     }),
     openMagnets: (on) => attempt(() => {
       if (!app.isPackaged) return
@@ -317,6 +335,8 @@ async function main(): Promise<void> {
         connector.destroy()
       }
     }),
+    checkUpdate: () => attempt(() => updates.check()),
+    openUpdate: async () => openUpdate(),
     exportExtension: () => attempt(() => {
       // 放到固定位置，应用升级后浏览器里的扩展不会失效
       cpSync(extensionSource, extensionCopy, { recursive: true })
@@ -375,6 +395,7 @@ async function main(): Promise<void> {
     if (quitting) return
     e.preventDefault()
     quitting = true
+    updates.stop()
     // 等进度写盘后再退出，下次能从断点继续
     void Promise.race([manager.close(), new Promise((r) => setTimeout(r, 5000))]).finally(() => {
       bridge?.close()
@@ -385,6 +406,7 @@ async function main(): Promise<void> {
   })
 
   manager.pump()
+  updates.schedule(() => settings.checkUpdates)
   if (existsSync(tools.ffmpeg)) tools.warmUp()
 }
 

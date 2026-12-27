@@ -1,4 +1,4 @@
-import { AppWindow, ArrowDownToLine, CircleCheck, CircleX, Layers, Plus, Search, Settings as Gear, X } from 'lucide-react'
+import { AppWindow, ArrowDownToLine, CircleArrowUp, CircleCheck, CircleX, Layers, Plus, Search, Settings as Gear, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CATEGORY_LABEL, extractUrls } from '@shared/names'
 import { limitNow } from '@shared/time'
@@ -159,6 +159,11 @@ export function App() {
           )}
         </nav>
         <nav aria-label="应用" className="bottom">
+          {info?.update && (
+            <button className="nav update" onClick={() => void window.api.openUpdate()}>
+              <CircleArrowUp size={16} strokeWidth={1.8} /><span>下载新版本</span><em>{info.update}</em>
+            </button>
+          )}
           {nav('浏览器接管', AppWindow, { page: 'browser' })}
           {nav('设置', Gear, { page: 'settings' })}
         </nav>

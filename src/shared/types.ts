@@ -203,6 +203,10 @@ export interface Settings {
   resumeOnLaunch: boolean
   openAtLogin: boolean
   notify: boolean
+  /** 自动检查 Snowfall 的新版本 */
+  checkUpdates: boolean
+  /** 已经发过通知的新版本，每个版本只通知一次 */
+  notifiedVersion: string
   theme: 'system' | 'light' | 'dark'
 }
 
@@ -219,6 +223,8 @@ export interface AppInfo {
   opensMagnets: boolean | null
   /** 全部任务完成后要做的事，只对这一次有效 */
   finish: FinishAction
+  /** 可以更新到的版本，没有则为 null */
+  update: string | null
 }
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string }
@@ -257,6 +263,10 @@ export interface Api {
   pickDir(): Promise<string | null>
   info(): Promise<AppInfo>
   updateYtdlp(): Promise<Result<string>>
+  /** 检查 Snowfall 的新版本，已是最新则返回 null */
+  checkUpdate(): Promise<Result<string | null>>
+  /** 在浏览器中打开新版本的下载页面 */
+  openUpdate(): Promise<void>
   /** 设为或取消磁力链接的默认打开方式 */
   openMagnets(on: boolean): Promise<Result<void>>
   exportExtension(): Promise<Result<string>>
