@@ -13,7 +13,7 @@ extraResources:
   - { from: ., to: licenses, filter: [LICENSE, THIRD_PARTY_NOTICES.md] }
 artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 npmRebuild: false
-# 由 .github/workflows/release.yml 上传，打包时不自动发布
+# 由 scripts/release.mjs 上传，打包时不自动发布
 publish: null
 protocols:
   - { name: 磁力链接, schemes: [magnet], role: Viewer }

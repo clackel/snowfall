@@ -33,6 +33,7 @@ npm run dist:win       # 可以在 Mac 上打包
 | `build/installer.nsh`、`build/window.nsh` | Windows 的安装窗口和卸载窗口（NSIS + GDI+） |
 | `scripts/fetch-tools.mjs`、`licenses.mjs` | 下载 yt-dlp 和 ffmpeg，汇总第三方许可证 |
 | `scripts/check-bundle.cjs`、`smoke.mjs` | 打包后的检查，以及发布前的启动检查 |
+| `scripts/release.mjs`、`release-notes.md` | 在本机测试、打包并发布，以及发布页的下载说明 |
 | `scripts/make-icons.cjs` | 生成所有图标，以及 Mac 安装窗口的背景（`build/dmg.png`） |
 
 ## 下载引擎
@@ -48,7 +49,8 @@ npm run dist:win       # 可以在 Mac 上打包
 
 1. 修改 `package.json` 和 `extension/manifest.json` 中的版本号，在 `CHANGELOG.md` 中写明改动。
 2. 依赖有变动时运行 `npm run licenses`；更换 yt-dlp 或 ffmpeg 时，更新 `THIRD_PARTY_NOTICES.md`。
-3. 推送与版本号相同的标签，例如 `v1.3.2`。GitHub Actions 将运行测试、打包三个平台的安装包，并创建发布页。如果因 Apple 芯片的机器不足而被取消，可在 Actions 页面手动运行“发布”，填写标签并选择 Intel 机型。
+3. 提交后在 Mac 上运行 `npm run release`：依次测试、打包三个平台的安装包、检查镜像和签名，并实际启动 macOS 的两个版本。安装包放在 `release/`。
+4. 推送与版本号相同的标签，例如 `v1.4.0`，再运行 `npm run release -- --publish`：上传安装包（共约 560 MB），核对无误后公开发布页。中断后可重新运行，已上传的文件不会重复上传。
 
 尚未完成的事项：
 
