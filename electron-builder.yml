@@ -1,0 +1,60 @@
+appId: com.yukiss.snowfall
+productName: Snowfall
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+extraResources:
+  - { from: extension, to: extension }
+  - { from: resources, to: ., filter: ['*.png'] }
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+npmRebuild: false
+protocols:
+  - { name: 磁力链接, schemes: [magnet], role: Viewer }
+  # 供浏览器扩展启动 Snowfall
+  - { name: Snowfall, schemes: [snowfall], role: Viewer }
+fileAssociations:
+  - { ext: torrent, name: BitTorrent 种子, mimeType: application/x-bittorrent, role: Viewer, rank: Alternate }
+afterPack: scripts/check-bundle.cjs
+electronLanguages: [zh_CN, en]
+# 注意：这里的平台名必须写死，${platform} 取的是打包所用电脑的系统，不是目标系统
+mac:
+  extraResources:
+    - { from: 'resources/bin/darwin-${arch}', to: bin }
+  category: public.app-category.utilities
+  icon: build/icon.icns
+  target:
+    - { target: dmg, arch: [arm64, x64] }
+  # 没有开发者证书时用临时签名，保证 Apple 芯片能运行；有证书后删掉 identity 这行
+  identity: '-'
+  hardenedRuntime: false
+  # yt-dlp 和 ffmpeg 自带签名，且其中的 Python 框架不是标准结构，重新签会失败
+  signIgnore: ['/Contents/Resources/bin/']
+  gatekeeperAssess: false
+  extendInfo:
+    # 使用“全部完成后关机”时，系统询问是否允许的说明文字
+    NSAppleEventsUsageDescription: 用于在全部下载任务完成后，按照您的设置关闭此电脑。
+# 背景图由 scripts/make-icons.cjs 生成，图标位置要和它一致
+dmg:
+  title: ${productName}
+  background: build/dmg.png
+  iconSize: 96
+  iconTextSize: 13
+  contents:
+    - { x: 240, y: 124, type: file }
+    - { x: 240, y: 412, type: link, path: /Applications, name: 应用程序 }
+win:
+  extraResources:
+    - { from: 'resources/bin/win32-${arch}', to: bin }
+  icon: build/icon.ico
+  target:
+    - { target: nsis, arch: [x64] }
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: Snowfall
+  installerLanguages: [zh_CN]
+  deleteAppDataOnUninstall: false
